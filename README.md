@@ -1,77 +1,85 @@
-# React + TypeScript + Vite
+# 📂 Smart File Recognizer (Levenshtein Distance)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Интеллектуальный веб-интерфейс для автоматического распознавания и валидации названий загружаемых документов. Проект построен на базе алгоритма поиска расстояния Левенштейна с посимвольной визуализацией выравнивания строк.
 
-Currently, two official plugins are available:
+Приложение помогает пользователям правильно переименовывать файлы перед отправкой, автоматически сопоставляя загруженные документы с эталонными системными требованиями.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## ✨ Особенности проекта
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- **Два режима валидации**:
+  - **Вариант 1**: Строгая проверка (каждое поле проверяет файл только на соответствие своему эталону).
+  - **Вариант 2**: Пакетная автосортировка (динамическое распределение файлов по корзинам на основе минимального расстояния редактирования с детекцией конфликтов).
+- **Интерактивная матрица выравнивания**: Наглядная цветовая индикация посимвольного сравнения:
+  - 🟢 **Зелёный** — идеальное совпадение символов.
+  - 🔴 **Красный** — лишний символ в названии файла (требуется удаление).
+  - 🟡 **Жёлтый** — несовпадение символов (требуется замена или вставка).
+- **Кастомный нормализатор**: Автоматическое приведение строк к нижнему регистру, удаление расширений файлов, пробелов, дефисов и автозамена букв `ё` -> `е` для снижения ложноотрицательных результатов.
+- **Динамический порог (Threshold)**: Удобный ползунок для настройки строгости распознавания ошибок.
 
-Note: This will impact Vite dev & build performances.
+---
 
-## Expanding the ESLint configuration
+## 🛠️ Технологический стек
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- **Фреймворк**: React 18+ (Functional Components, Hooks)
+- **Сборщик**: Vite (Ультрабыстрая сборка и Hot Reload)
+- **Язык**: TypeScript (Строгая типизация интерфейсов, событий и состояний)
+- **Иконки**: `lucide-react`
+- **Стилизация**: Чистый CSS / CSS-переменные (с поддержкой адаптивности под мобильные устройства)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+---
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## 🚀 Быстрый старт
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### 1. Требования
+На вашем компьютере должен быть установлен **Node.js** (рекомендуется версия 18 или новее).
 
+### 2. Установка зависимостей
+Склонируйте репозиторий, откройте папку проекта в терминале VS Code и установите библиотеки:
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+*Если в вашей системе PowerShell блокирует выполнение скриптов (ошибка цифровой подписи `npm.ps1`), запустите PowerShell от имени Администратора и выполните:*
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
+
+### 3. Запуск локального сервера разработки
+```bash
+npm run dev
+```
+После запуска проект будет доступен в браузере по адресу `http://localhost:5173/`.
+
+### 4. Сборка проекта для продакшена
+```bash
+npm run build
+```
+
+---
+
+## 📖 Структура справочника документов (REFERENCES)
+
+Система распознавания опирается на внутренний массив конфигурации `REFERENCES`. Каждый объект описывает целевой документ:
+
+- `id`: Технический ключ для React-циклов (`key`) и словарей состояния.
+- `label`: Человекочитаемое название документа для вывода на экран.
+- `slug`: Эталонная строка на **чистой кириллице в нижнем регистре без пробелов**, с которой сравнивается нормализованное имя файла.
+
+Пример конфигурации:
+```typescript
+const REFERENCES = [
+  { id: 'zayavlenie', label: 'Заявка на подключение', slug: 'заявканаподключение' },
+  { id: 'doverennost', label: 'Документ о полномочиях', slug: 'документополномочиях' },
+];
+```
+
+---
+
+## ⚠️ Возможные проблемы и их решение
+
+1. **Файлы с буквой "Ё" не распознаются**
+   Для корректного сравнения встроенный метод `normalize()` принудительно трансформирует `ё` в `е`. Убедитесь, что ваши слаги в `REFERENCES` используют только букву `е`.
+2. **Статус «Конфликт полей» в Варианте 2**
+   Срабатывает автоматически, если пользователь загрузил два разных файла, которые система распознала под одной и той же категорией (например, два файла определились как «Заявка на подключение»).
